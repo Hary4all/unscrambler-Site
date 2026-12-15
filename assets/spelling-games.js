@@ -1,18 +1,19 @@
 import { wireShareGroup } from "/assets/family-social.js";
+import { speak, canSpeak } from "/assets/spelling-test.js?v=20261215";
 import { getFamilyPreferences, saveFamilyPreferences, getBestScore, setBestScore } from "/assets/family-storage.js";
 
-const DATA_URL = "/data/family-word-games.json?v=20260519";
+const DATA_URL = "/data/spelling-games.json?v=20261215";
 
 const MODE_META = {
   beginner: {
     title: "Little Learner",
     copy: "Simple clues, gentle encouragement, and quick wins.",
-    rounds: 6,
+    rounds: 8,
   },
   easy: {
     title: "Word Explorer",
     copy: "Playful spelling practice with friendly hints.",
-    rounds: 7,
+    rounds: 8,
   },
   challenge: {
     title: "Spelling Star",
@@ -92,7 +93,6 @@ function createQueue() {
   const meta = MODE_META[state.settings.difficulty] || MODE_META.beginner;
   const pool = filteredItems();
   const queue = pool.slice(0, Math.min(meta.rounds, pool.length || meta.rounds));
-  if (!queue.length && pool.length) queue.push(...pool.slice(0, meta.rounds));
   return queue;
 }
 
@@ -125,8 +125,23 @@ function renderItem() {
   els.feedback.textContent = state.settings.difficulty === "challenge"
     ? "Take your time and type the spelling."
     : "Type the word that matches the clue.";
-  els.input.focus();
+  state.tip = 0;
+  showBoxes();
+  if (state.started) els.input.focus({ preventScroll: true });
   updateTopBar();
+}
+
+// One box per letter; hints fill them in from the left
+function showBoxes() {
+  const word = currentItem()?.word || "";
+  els.boxes.innerHTML = "";
+  [...word].forEach((letter, i) => {
+    const box = document.createElement("span");
+    box.className = "letter-box";
+    box.textContent = i < state.tip ? letter : "_";
+    els.boxes.appendChild(box);
+  });
+  els.boxes.setAttribute("aria-label", `${word.length} letters`);
 }
 
 function showFeedback(message, good = true) {
@@ -151,8 +166,12 @@ function correctAnswer() {
     true
   );
   updateTopBar();
+  state.locked = true;
+  const round = state.queue;
   window.setTimeout(() => {
     els.currentWord.classList.remove("is-correct");
+    if (state.queue !== round) return;
+    state.locked = false;
     nextRound(true);
   }, 900);
 }
@@ -195,6 +214,7 @@ function finishGame() {
 
 function resetGame() {
   state.finished = false;
+  state.locked = false;
   state.score = 0;
   state.streak = 0;
   state.hints = 0;
@@ -232,6 +252,19 @@ function applyCategory(category) {
   resetGame();
 }
 
+function showActive() {
+  els.modeButtons.forEach((button) => {
+    const on = button.dataset.spellingMode === state.settings.difficulty;
+    button.classList.toggle("is-active", on);
+    button.setAttribute("aria-pressed", String(on));
+  });
+  els.categoryButtons.forEach((button) => {
+    const on = button.dataset.spellingCategory === state.settings.category;
+    button.classList.toggle("is-active", on);
+    button.setAttribute("aria-pressed", String(on));
+  });
+}
+
 function syncModeBody() {
   document.body.classList.toggle("spelling-beginner", state.settings.difficulty === "beginner");
   document.body.classList.toggle("spelling-easy", state.settings.difficulty === "easy");
@@ -241,20 +274,28 @@ function syncModeBody() {
 function giveHint() {
   const item = currentItem();
   if (!item) return;
-  const prefix = item.word.slice(0, 1);
+  state.started = true;
+  state.tip = Math.min(state.tip + 1, item.word.length - 1);
+  const prefix = item.word.slice(0, state.tip);
   els.answer.value = prefix;
   state.hints += 1;
-  state.score = Math.max(0, state.score - 10);
-  showFeedback(`Hint: it starts with ${prefix}.`, true);
+  state.score = Math.max(0, state.score - 5);
+  showBoxes();
+  showFeedback(state.tip === 1 ? `Hint: it starts with ${prefix}.` : `Hint: the first ${state.tip} letters are ${prefix}.`, true);
   updateTopBar();
-  els.input.focus();
+  els.input.focus({ preventScroll: true });
 }
 
 function checkAnswer() {
-  if (state.finished) return;
+  if (state.finished || state.locked) return;
+  state.started = true;
   const item = currentItem();
   if (!item) return;
   const value = (els.answer.value || "").trim().toUpperCase();
+  if (!value) {
+    showFeedback("Type your spelling first.", true);
+    return;
+  }
   if (value === item.word) {
     correctAnswer();
   } else {
@@ -264,15 +305,33 @@ function checkAnswer() {
 
 function wireButtons() {
   els.modeButtons.forEach((button) => {
-    button.addEventListener("click", () => applyMode(button.dataset.mode));
+    button.addEventListener("click", () => {
+      applyMode(button.dataset.spellingMode);
+      showActive();
+    });
   });
   els.categoryButtons.forEach((button) => {
-    button.addEventListener("click", () => applyCategory(button.dataset.category));
+    button.addEventListener("click", () => {
+      applyCategory(button.dataset.spellingCategory);
+      showActive();
+    });
   });
   els.check.addEventListener("click", checkAnswer);
   els.hint.addEventListener("click", giveHint);
-  els.next.addEventListener("click", () => nextRound(false));
+  els.next.addEventListener("click", () => {
+    if (state.finished || state.locked) return;
+    state.started = true;
+    nextRound(false);
+  });
+  if (canSpeak()) {
+    els.hear.hidden = false;
+    els.hear.addEventListener("click", () => {
+      const item = currentItem();
+      if (item) speak(item.word.toLowerCase());
+    });
+  }
   els.playAgain.addEventListener("click", () => {
+    state.started = true;
     els.modal.hidden = true;
     els.modal.classList.remove("is-open");
     resetGame();
@@ -313,6 +372,8 @@ async function init() {
   els.feedback = $("spellingFeedback");
   els.currentWord = $("spellingCurrentWord");
   els.check = $("spellingCheck");
+  els.hear = $("spellingHear");
+  els.boxes = $("spellingBoxes");
   els.hint = $("spellingHint");
   els.next = $("spellingNext");
   els.playAgain = $("spellingPlayAgain");
@@ -330,15 +391,10 @@ async function init() {
   els.categoryButtons = Array.from(document.querySelectorAll("[data-spelling-category]"));
 
   const prefs = getFamilyPreferences();
-  if (prefs.spellingMode) state.settings.difficulty = prefs.spellingMode;
-  if (prefs.spellingCategory) state.settings.category = prefs.spellingCategory;
+  if (MODE_META[prefs.spellingMode]) state.settings.difficulty = prefs.spellingMode;
+  if (CATEGORY_LABELS[prefs.spellingCategory]) state.settings.category = prefs.spellingCategory;
   syncModeBody();
-  els.modeButtons.forEach((button) => {
-    button.classList.toggle("is-active", button.dataset.spellingMode === state.settings.difficulty);
-  });
-  els.categoryButtons.forEach((button) => {
-    button.classList.toggle("is-active", button.dataset.spellingCategory === state.settings.category);
-  });
+  showActive();
 
   wireButtons();
   wireInput();

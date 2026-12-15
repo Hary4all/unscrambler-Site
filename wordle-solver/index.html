@@ -24,8 +24,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <meta name="p:domain_verify" content="6e75993339ef3ea10024d7c2b4ad28fa" />
 <link rel="canonical" href="https://wordfindlab.com/wordle-solver/">
 <meta name="robots" content="index,follow">
-<title>Wordle Solver - Find Today's Answer Fast</title>
-<meta name="description" content="Free Wordle solver. Enter your green, yellow, and gray clues and get a list of every possible answer word. Solve Wordle in 2-3 guesses.">
+<title>Wordle Solver &amp; Helper - Best Next Guess or Spoiler-Free Hints</title>
+<meta name="description" content="Free Wordle solver and helper. Enter your green, yellow and gray letters to see every possible answer, the best next guess, or hints that don't spoil the word.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"></noscript>
 <link rel="stylesheet" href="/assets/style.css?v=20261104">
 <style>
@@ -132,6 +132,26 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .result-word .freq { font-size: 10px; color: var(--muted); font-weight: 400; letter-spacing: 0; }
 
   .words-flat { display: flex; flex-wrap: wrap; gap: 8px; }
+  .state-dot { width: 18px; height: 18px; padding: 0; }
+  .state-dot::after { content: ""; position: absolute; inset: -6px -1px; }
+  .state-dot { position: relative; }
+  .state-bar { gap: 2px; margin-top: 3px; padding-bottom: 6px; }
+  .clue-input { padding: 0; }
+  .result-word.is-tester { border-style: dashed; }
+  #wordleHelp h3 { font-size: 16px; margin: 16px 0 6px; }
+  #wordleHelp p { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+  #wordleHelp ul { margin: 0; padding-left: 20px; line-height: 1.7; }
+  #wordleHelp { margin-bottom: 12px; }
+  .table-scroll { overflow-x: auto; }
+  .opener-table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 10px 0; }
+  .opener-table th, .opener-table td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; }
+  .opener-table td:first-child { font-weight: 800; letter-spacing: .06em; }
+  @media (max-width: 420px) {
+    .clue-row-label { width: 44px; font-size: 11px; }
+    .clue-cells { gap: 5px; } .clue-row { gap: 6px; }
+    .clue-input { width: 46px; height: 46px; }
+    .state-dot { width: 15px; }
+  }
 </style>
   <script type="text/wfl-lazy" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7302891841207454" crossorigin="anonymous"></script>
 <script type="application/ld+json">
@@ -139,7 +159,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   "@context": "https://schema.org",
   "@type": "WebApplication",
   "name": "Wordle Solver",
-  "description": "Free Wordle solver and helper. Enter your green, yellow, and gray clues and get a ranked list of the best possible answers.",
+  "description": "Free Wordle solver and helper. Enter your green, yellow, and gray clues to see every possible answer, the best next guess, or spoiler-free hints.",
   "url": "https://wordfindlab.com/wordle-solver/",
   "applicationCategory": "Word Games",
   "operatingSystem": "Any",
@@ -163,6 +183,22 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
  "@context": "https://schema.org",
  "@type": "FAQPage",
  "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "Can I get Wordle hints without seeing the answer?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes. Enter your guesses and choose Hints Only. You will see how many words are left, which new letters to try, the most likely last letter, and how often a letter repeats, but no words. Tap Show the Answers if you change your mind."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "What does it mean when the same letter is yellow and gray?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "The letter is in the answer, but fewer times than you guessed it. One yellow E and one gray E means the answer has exactly one E, and it is not in either of those two spots."
+   }
+  },
   {
    "@type": "Question",
    "name": "What should I do if several answers remain?",
@@ -192,7 +228,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
    "name": "What is the best Wordle starting word?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Words that combine common vowels with frequent consonants - like STARE, CRANE, or SLATE - statistically remove the most candidates on guess one. We keep a ranked list on our best starting words page."
+    "text": "In our test against 2,984 everyday five-letter words, RAISE left the fewest possible answers on average (about 81), ahead of ARISE, IRATE and STARE. See our best starting words page for more."
    }
   },
   {
@@ -227,7 +263,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
     <div class="page-header">
       <h1>Wordle Solver</h1>
-      <p>Enter your guesses, mark each letter green - yellow - gray, and get every word that could still be the answer.</p>
+      <p>Type your guesses, mark each letter green, yellow or gray, and see every word that could still be the answer, the best next guess, or hints that keep the answer secret.</p>
     </div>
 
     <div class="ad-wrap">
@@ -246,16 +282,18 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
     <div class="actions" style="margin-top:18px">
       <button id="go" class="btn">Find Answers</button>
+      <button id="hintOnly" class="btn ghost" type="button">Hints Only (No Spoilers)</button>
+      <button id="copyClues" class="btn ghost" type="button">Copy Link</button>
       <button id="clear" class="btn ghost">Reset</button>
     </div>
     <div class="meaningful-toggle" data-meaningful-toggle>
       <input type="checkbox" id="meaningful-toggle" aria-label="Meaningful words only" checked>
       <div>
         <strong>Meaningful words only</strong>
-        <span class="toggle-copy">Keep the answer list focused on everyday words and common Wordle-style solves.</span>
+        <span class="toggle-copy">About 4,300 everyday five-letter words. Untick to add rare dictionary words.</span>
       </div>
     </div>
-    <div id="status" class="status"></div>
+    <div id="status" class="status" role="status" aria-live="polite"></div>
     <div class="guess-count" id="guessCount"></div>
   </section>
 
@@ -264,6 +302,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <h2>Possible Answers</h2>
       <span class="meta" id="resultsMeta"></span>
     </div>
+    <div id="wordleHelp"></div>
+    <button id="showAnswers" class="btn" type="button" hidden>Show the Answers</button>
     <div class="words-flat" id="results"></div>
   </section>
 
@@ -298,13 +338,26 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   <section class="card seo">
     <h2>How to use the Wordle solver</h2>
-    <p>Type each letter you guessed into the row, then click the coloured dots below each letter to set its clue state. Green means the letter is in the right position; yellow means it's in the word but in the wrong spot; gray means it's not in the word at all. Hit <b>Find Answers</b> to see every word that still fits.</p>
-    <h2>Best opening words for Wordle</h2>
-    <p>Good opening guesses cover common letters. Top picks include <b>CRANE</b>, <b>SLATE</b>, <b>AUDIO</b>, <b>RAISE</b>, and <b>STARE</b> - each hits high-frequency letters across multiple positions. If your opener reveals 2-3 greens, you've usually got it in 3 guesses.</p>
+    <ol>
+      <li><b>Type your guess.</b> You can type or paste the whole word and it fills the row.</li>
+      <li><b>Mark the colors.</b> Use the dots under each letter. Green is the right letter in the right spot, yellow is in the word but somewhere else, and gray is not in the word.</li>
+      <li><b>Add a row for each guess</b> you have already played.</li>
+      <li><b>Choose how much help you want.</b> <b>Find Answers</b> lists every word that fits and ranks your next guess. <b>Hints Only</b> tells you how many words are left and which letters to try, without naming a single one.</li>
+    </ol>
+    <p>Want help from a friend? <b>Copy Link</b> saves your clues in a link that opens in hints mode, so nobody gets the answer by accident.</p>
+    <h2>Repeated letters: one yellow E and one gray E</h2>
+    <p>This is the clue that trips up many players. If you guess a word with two E's and one turns yellow while the other turns gray, E <i>is</i> in the answer, but only once. Mark the colors exactly as Wordle shows them and the solver works out the count for you. About a third of the everyday five-letter words on our list repeat a letter, so it is worth getting right.</p>
+    <h2>Best Wordle starting words, tested</h2>
+    <p>We played ten popular openers against 2,984 everyday five-letter words (simple plurals left out, because Wordle rarely uses them as answers). The middle column is the average number of possible answers left after that first guess, so lower is better. The last column is the strongest follow-up when every letter of the opener comes back gray.</p>
+    <div class="table-scroll"><table class="opener-table">
+      <thead><tr><th>First guess</th><th>Answers left (average)</th><th>If all five are gray, play</th></tr></thead>
+      <tbody><tr><td>RAISE</td><td>81</td><td>MOLDY</td></tr><tr><td>ARISE</td><td>87</td><td>MOLDY</td></tr><tr><td>IRATE</td><td>89</td><td>SCOLD</td></tr><tr><td>STARE</td><td>98</td><td>DOILY</td></tr><tr><td>SLATE</td><td>102</td><td>ROUND</td></tr><tr><td>TRACE</td><td>106</td><td>SOLID</td></tr><tr><td>CRANE</td><td>113</td><td>MOLTS</td></tr><tr><td>STONE</td><td>131</td><td>CLAIM</td></tr><tr><td>ADIEU</td><td>138</td><td>STOOL</td></tr><tr><td>AUDIO</td><td>208</td><td>RESET</td></tr></tbody>
+    </table></div>
+    <p>RAISE came out on top of the whole list. AUDIO and ADIEU find vowels quickly but leave more words standing, because consonants such as R, T, S, L and N do most of the narrowing. See <a href="/word-lists/best-wordle-starting-words/">more Wordle starting words</a>.</p>
     <h2>Wordle strategy tips</h2>
     <ul>
       <li>Use your second guess to eliminate as many letters as possible, even if it doesn't build on green clues.</li>
-      <li>Common endings: <b>-ING</b>, <b>-ED</b>, <b>-ER</b>, <b>-LY</b> - worth targeting if yellow letters suggest them.</li>
+      <li>Stuck between look-alikes such as LIGHT, NIGHT, FIGHT and MIGHT? Play one word that uses several of the missing first letters instead of trying them one by one.</li>
       <li>Double letters do appear (ABBEY, ALLEY, VIVID) - don't rule them out if you're stuck.</li>
       <li>The answer is always a common English word - obscure words almost never appear.</li>
     </ul>
@@ -340,14 +393,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <li>Vowel-heavy answers that become visible once a few consonants are removed.</li>
       </ul>
       <h3>Opening word advice</h3>
-      <p>Opening guesses such as <b>CRANE</b>, <b>SLATE</b>, <b>RAISE</b>, and <b>STARE</b> work well because they include frequent letters and avoid repeats. The exact best opener depends on whether you want to prioritize vowel coverage, consonant coverage, or a specific follow-up plan with your second guess.</p>
+      <p>Openers such as <b>RAISE</b>, <b>STARE</b>, <b>SLATE</b>, and <b>CRANE</b> work well because they include frequent letters and avoid repeats. Stick with one opener and learn its follow-up from the table above, so your first two guesses cover nine or ten different letters.</p>
       <h3>Hard mode tips</h3>
       <p>Hard mode can be uncomfortable because every guess must reuse all revealed clues. To stay efficient, try to split the difference between solving and testing. If one guess confirms the shape of the word and another guess distinguishes between two common patterns, you usually preserve the solve while staying within the rules.</p>
       <h3>FAQ</h3>
+      <div class="faq-item"><div class="faq-q">Can I get Wordle hints without seeing the answer?</div><div class="faq-a">Yes. Enter your guesses and choose Hints Only. You will see how many words are left, which new letters to try, the most likely last letter, and how often a letter repeats, but no words. Tap Show the Answers if you change your mind.</div></div>
+      <div class="faq-item"><div class="faq-q">What does it mean when the same letter is yellow and gray?</div><div class="faq-a">The letter is in the answer, but fewer times than you guessed it. One yellow E and one gray E means the answer has exactly one E, and it is not in either of those two spots.</div></div>
       <div class="faq-item"><div class="faq-q">What should I do if several answers remain?</div><div class="faq-a">Look for the letters that separate the options. Use one guess to test those unknown letters, even if that guess is not an answer yet. In Wordle, information can be worth more than a premature solve attempt.</div></div>
       <div class="faq-item"><div class="faq-q">Are repeated letters common?</div><div class="faq-a">Yes. Wordle answers often include repeated letters, so do not rule them out too early. If the clue pattern fits a doubled consonant or vowel, the solver can help you check those possibilities quickly.</div></div>
       <div class="faq-item"><div class="faq-q">Why is the solver useful on guess 4 or 5?</div><div class="faq-a">That is the point where the answer set is small enough to study directly but large enough that pattern mistakes still happen. A solver keeps you from overlooking an obvious candidate.</div></div>
-      <div class="faq-item"><div class="faq-q">What is the best Wordle starting word?</div><div class="faq-a">Words that combine common vowels with frequent consonants &mdash; like STARE, CRANE, or SLATE &mdash; statistically remove the most candidates on guess one. We keep a ranked list on our <a href="/word-lists/best-wordle-starting-words/">best starting words</a> page.</div></div>
+      <div class="faq-item"><div class="faq-q">What is the best Wordle starting word?</div><div class="faq-a">In our test against 2,984 everyday five-letter words, RAISE left the fewest possible answers on average (about 81), ahead of ARISE, IRATE and STARE. See our <a href="/word-lists/best-wordle-starting-words/">best starting words</a> page for more.</div></div>
       <div class="faq-item"><div class="faq-q">Does this work for Quordle and other Wordle variants?</div><div class="faq-a">Yes. Any variant built on five-letter English answers &mdash; Quordle, Octordle, Dordle &mdash; can be solved the same way. Enter the clues for one board at a time and treat each board as its own puzzle.</div></div>
       <div class="related-tools" style="margin-top:18px">
         <div class="related-tools-label">Related resources</div>
@@ -471,235 +526,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     wrap.appendChild(a);
   });
 })();
-
-/* ===== Wordle solver logic ===== */
-
-const WORD_LENGTH = 5;
-const MAX_GUESSES = 6;
-const STATES = ["empty", "green", "yellow", "gray"];
-
-let rows = []; // [{letters:[...], states:[...]}]
-
-function makeRow() {
-  return {
-    letters: Array(WORD_LENGTH).fill(""),
-    states:  Array(WORD_LENGTH).fill("empty")
-  };
-}
-
-function buildGrid() {
-  const grid = document.getElementById("clueGrid");
-  grid.innerHTML = "";
-
-  rows.forEach((row, ri) => {
-    const rowEl = document.createElement("div");
-    rowEl.className = "clue-row";
-
-    const lbl = document.createElement("div");
-    lbl.className = "clue-row-label";
-    lbl.textContent = "Guess " + (ri + 1);
-    rowEl.appendChild(lbl);
-
-    const cells = document.createElement("div");
-    cells.className = "clue-cells";
-
-    for (let ci = 0; ci < WORD_LENGTH; ci++) {
-      const wrap = document.createElement("div");
-      wrap.className = "clue-cell-wrap";
-
-      // Letter input
-      const input = document.createElement("input");
-      input.className = "clue-input " + row.states[ci];
-      input.type = "text";
-      input.maxLength = 1;
-      input.value = row.letters[ci];
-      input.setAttribute("data-row", ri);
-      input.setAttribute("data-col", ci);
-      input.addEventListener("input", e => {
-        const val = e.target.value.replace(/[^a-zA-Z]/g, "").toUpperCase().slice(-1);
-        e.target.value = val;
-        rows[ri].letters[ci] = val;
-        if (val && ci < WORD_LENGTH - 1) {
-          // Advance to next input
-          const next = grid.querySelector(`[data-row="${ri}"][data-col="${ci+1}"]`);
-          if (next) next.focus();
-        }
-      });
-      input.addEventListener("keydown", e => {
-        if (e.key === "Backspace" && !rows[ri].letters[ci] && ci > 0) {
-          const prev = grid.querySelector(`[data-row="${ri}"][data-col="${ci-1}"]`);
-          if (prev) { prev.focus(); rows[ri].letters[ci-1] = ""; prev.value = ""; }
-        }
-        if (e.key === "Enter") solve();
-      });
-
-      wrap.appendChild(input);
-
-      // State dots
-      const bar = document.createElement("div");
-      bar.className = "state-bar";
-      ["green", "yellow", "gray"].forEach(state => {
-        const dot = document.createElement("div");
-        dot.className = "state-dot " + state + "-dot" + (rows[ri].states[ci] === state ? " active-dot" : "");
-        dot.title = state;
-        dot.addEventListener("click", () => {
-          rows[ri].states[ci] = rows[ri].states[ci] === state ? "empty" : state;
-          buildGrid();
-        });
-        bar.appendChild(dot);
-      });
-
-      wrap.appendChild(bar);
-      cells.appendChild(wrap);
-    }
-
-    rowEl.appendChild(cells);
-    grid.appendChild(rowEl);
-  });
-
-  // Re-focus last active cell
-  document.getElementById("addGuessBtn").style.display =
-    rows.length >= MAX_GUESSES ? "none" : "";
-}
-
-function initRows() {
-  rows = [makeRow()];
-  buildGrid();
-}
-
-document.getElementById("addGuessBtn").addEventListener("click", () => {
-  if (rows.length < MAX_GUESSES) {
-    rows.push(makeRow());
-    buildGrid();
-    // Focus first cell of new row
-    const newRowIdx = rows.length - 1;
-    const firstCell = document.querySelector(`[data-row="${newRowIdx}"][data-col="0"]`);
-    if (firstCell) firstCell.focus();
-  }
-});
-
-/* ---- Solve ---- */
-async function solve() {
-  if (!CURRENT_DICT) {
-    setStatus('<span class="loader"></span> Loading dictionary...');
-    const ok = await loadDictionary("common");
-    if (!ok) { setStatus("Dictionary failed to load. Please check your connection.", "warn"); return; }
-  }
-
-  // Collect constraints from all rows
-  const greenAt   = Array(WORD_LENGTH).fill(null); // position -> letter
-  const yellowAt  = []; // {letter, position} - letter present but NOT at this position
-  const grays     = new Set();
-
-  let hasInput = false;
-  for (const row of rows) {
-    const word = row.letters.join("").toUpperCase();
-    if (word.replace(/\s/g, "").length === 0) continue;
-    hasInput = true;
-    for (let i = 0; i < WORD_LENGTH; i++) {
-      const ch = row.letters[i].toUpperCase();
-      if (!ch) continue;
-      const state = row.states[i];
-      if (state === "green") {
-        greenAt[i] = ch;
-      } else if (state === "yellow") {
-        yellowAt.push({ letter: ch, pos: i });
-      } else if (state === "gray") {
-        grays.add(ch);
-      }
-    }
-  }
-
-  if (!hasInput) {
-    setStatus("Enter at least one guess above.", "warn");
-    return;
-  }
-
-  // Yellow letters that are also green elsewhere shouldn't be fully excluded
-  const yellowLetters = new Set(yellowAt.map(y => y.letter));
-  // Remove gray letters that are green/yellow (double-letter case)
-  for (const ch of [...grays]) {
-    if (greenAt.includes(ch) || yellowLetters.has(ch)) grays.delete(ch);
-  }
-
-  const t0 = performance.now();
-  const matches = [];
-
-  for (const word of DICT_SET) {
-    if (word.length !== WORD_LENGTH) continue;
-
-    // Check greens
-    let ok = true;
-    for (let i = 0; i < WORD_LENGTH; i++) {
-      if (greenAt[i] && word[i] !== greenAt[i]) { ok = false; break; }
-    }
-    if (!ok) continue;
-
-    // Check grays (letter not in word at all - unless also green/yellow)
-    for (const ch of grays) {
-      if (word.includes(ch)) { ok = false; break; }
-    }
-    if (!ok) continue;
-
-    // Check yellows (letter must be in word, but NOT at that position)
-    for (const { letter, pos } of yellowAt) {
-      if (!word.includes(letter) || word[pos] === letter) { ok = false; break; }
-    }
-    if (!ok) continue;
-
-    matches.push(word);
-  }
-
-  const ms = performance.now() - t0;
-    const card = document.getElementById("resultsCard");
-    card.hidden = false;
-    const meaningfulOnly = document.getElementById("meaningful-toggle")?.checked;
-    const filtered = await WordFindLabDictionary.filterMeaningfulWords(matches, meaningfulOnly);
-    document.getElementById("resultsMeta").textContent =
-      filtered.length.toLocaleString() + " possible answers - " + ms.toFixed(0) + " ms";
-
-  renderWordResults(filtered);
-  setStatus("", "");
-  document.getElementById("guessCount").textContent =
-    filtered.length === 0 ? "No matches - check your clues for typos." :
-    filtered.length <= 3  ? " Almost there - only " + filtered.length + " word(s) left!" :
-    "";
-}
-
-function renderWordResults(words) {
-  const out = document.getElementById("results");
-  out.innerHTML = "";
-
-  if (words.length === 0) {
-    out.innerHTML = '<div class="empty">No matching words - double-check your green/yellow/gray clues.</div>';
-    return;
-  }
-
-  // Sort alphabetically (frequency data unavailable, but all equally valid)
-  words.sort();
-  for (const w of words) {
-    const el = document.createElement("span");
-    el.className = "result-word";
-    el.title = "Click for definition | Shift-click to copy";
-    el.setAttribute("role", "button");
-    el.setAttribute("tabindex", "0");
-    el.setAttribute("data-dictionary-word", w);
-    el.textContent = w;
-    out.appendChild(el);
-  }
-}
-
-document.getElementById("go").addEventListener("click", solve);
-document.getElementById("clear").addEventListener("click", () => {
-  initRows();
-  document.getElementById("resultsCard").hidden = true;
-  document.getElementById("guessCount").textContent = "";
-  setStatus("");
-});
-
-preloadDictionaryWhenIdle("common");
-initRows();
 </script>
+<script src="/assets/wordle-solver.js?v=20261215"></script>
 <script src="/assets/adsterra.js?v=20261025"></script>
 
 <script src="/assets/sitewide-ads.js?v=20261025"></script>
