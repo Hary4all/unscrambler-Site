@@ -106,7 +106,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       "name": "Why does the solver show more words than the puzzle accepts?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The full dictionary includes rare, technical and archaic words. The daily puzzle uses a smaller list of common words, so start with the Common words group, which matches the puzzle much more closely."
+        "text": "The full dictionary includes rare, technical and archaic words. The daily puzzle uses a smaller list of common words, so start with the Common words group, which matches the puzzle much more closely. Spelling Bee never accepts proper nouns, so names, places and brands (such as ATLANTA or ALLEN) are moved to their own group and left out of the hint grid and points."
       }
     },
     {
@@ -205,7 +205,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <h2>Frequently asked questions</h2>
     <div class="faq-item"><div class="faq-q">What are the rules of Spelling Bee?</div><p class="faq-a">Make words of four or more letters using the seven letters in the hive. Every word must include the center letter, and letters can be used more than once. A pangram is a word that uses all seven letters at least once.</p></div>
     <div class="faq-item"><div class="faq-q">How is Spelling Bee scored?</div><p class="faq-a">Four-letter words are worth 1 point. Longer words score 1 point per letter, so a six-letter word is worth 6. A pangram earns an extra 7 points on top of its length.</p></div>
-    <div class="faq-item"><div class="faq-q">Why does the solver show more words than the puzzle accepts?</div><p class="faq-a">The full dictionary includes rare, technical and archaic words. The daily puzzle uses a smaller list of common words, so start with the Common words group, which matches the puzzle much more closely.</p></div>
+    <div class="faq-item"><div class="faq-q">Why does the solver show more words than the puzzle accepts?</div><p class="faq-a">The full dictionary includes rare, technical and archaic words. The daily puzzle uses a smaller list of common words, so start with the Common words group, which matches the puzzle much more closely. Spelling Bee never accepts proper nouns, so names, places and brands (such as ATLANTA or ALLEN) are moved to their own group and left out of the hint grid and points.</p></div>
     <div class="faq-item"><div class="faq-q">How do I use the hints without spoilers?</div><p class="faq-a">Leave Hint mode on. You will see how many words start with each letter and how long they are, plus the number of pangrams, without seeing any answers. Click Reveal words when you are ready.</p></div>
     <div class="faq-item"><div class="faq-q">Is WordFindLab connected to The New York Times?</div><p class="faq-a">No. WordFindLab is an independent, free word tool. Spelling Bee is a puzzle published by The New York Times; this page simply helps you find words that fit its rules.</p></div>
       <div class="related-links" style="margin-top:14px">
@@ -330,7 +330,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 (function(){
   const $ = id => document.getElementById(id);
   const clean = s => (s||"").toUpperCase().replace(/[^A-Z]/g,"");
-  let lastCommon = [], lastOther = [];
+  // Words that are only ever written with a capital letter (names, places, brands): Spelling Bee does not accept them.
+  const NAMES = new Set("AARON ABERDEEN ABRAHAM ADAM ADAMS ADELAIDE ADRIAN AFRICA AFRICAN ALABAMA ALBANIA ALBANY ALBERTA ALBUQUERQUE ALEX ALFRED ALGERIA ALICE ALLAH ALLAN ALLEN AMANDA AMERICA AMERICAN AMERICAS AMSTERDAM ANAHEIM ANDERSON ANDORRA ANDREA ANDREW ANDY ANGELA ANGELES ANGOLA ANNE ANNIE ANTARCTICA ANTHONY ANTONIO APRIL ARAB ARABIA ARGENTINA ARIZONA ARKANSAS ARMENIA ARNOLD ARTHUR ASCII ASIA ASIAN ATHENS ATLANTA ATLANTIC AUCKLAND AUSTIN AUSTRALIA AUSTRIA BAGHDAD BAHAMAS BALI BARBADOS BARBARA BARRY BEATLES BELFAST BELGIUM BERKELEY BERMUDA BERNARD BEVERLY BHUTAN BLAIR BLAKE BOTSWANA BRADFORD BRADLEY BRANDON BRAZILIAN BRIAN BRISBANE BRITAIN BRITANNICA BRITISH BROOKLYN BRUCE BRUSSELS BRYAN BULGARIA CADILLAC CALGARY CALVIN CAMBODIA CAMEROON CAMPBELL CANADA CANADIAN CANBERRA CAREY CARIBBEAN CARLO CARLOS CAROLINA CARROLL CASEY CELTIC CHAN CHARLES CHEN CHESTER CHICAGO CHINESE CHRIS CHRIST CHRYSLER CINCINNATI CINDY CLAIRE CLARA CLARK CLARKE CLEVELAND CLINTON COLOMBIA COLUMBUS CONNECTICUT CORNELL CORNWALL CUBA CURTIS CZECH DAKOTA DALLAS DANA DANIEL DANNY DARWIN DAVE DAVID DAVIS DAYTON DEBORAH DECEMBER DELAWARE DELHI DENMARK DENNIS DENVER DEREK DETROIT DIANA DIANE DIEGO DISNEY DOMINICAN DONALD DOUG DOUGLAS DUBLIN DUNCAN DURHAM DYLAN ECUADOR EDDIE EDEN EDGAR EDWARD EDWARDS EGYPT ELLEN ELLIOTT ELVIS EMILY ENGLAND ERIK ESSEX ESTONIA ETHERNET ETHIOPIA EUGENE EUROPE EUROPEAN EVANS FEBRUARY FIJI FINLAND FINNISH FLORIDA FLOYD FRANCE FRANCIS FRASER FRED FREDERICK FRIDAY GABRIEL GARY GEORGE GEORGIA GERALD GERMANY GHANA GIBRALTAR GLASGOW GLENN GORDON GREECE GREG GRENADA GUAM GUATEMALA GUYANA HAITI HALIFAX HALLOWEEN HANS HAROLD HARRIS HARRISON HARTFORD HARVARD HARVEY HAWAII HAWAIIAN HAYES HEBREW HELEN HELENA HINDU HISPANIC HOLLYWOOD HONOLULU HOUSTON HOWARD HUDSON HUGH HUGHES HUGO HUNGARIAN HUNGARY ICELAND IDAHO IEEE ILLINOIS INDIA INDIAN INDIANA INDIANS INDONESIA INDONESIAN IOWA IRAN IRAQ IRAQI IRELAND IRISH ISAAC ISLAM ISLAMIC ISRAEL ISRAELI ITALIAN ITALY JACKIE JACKSON JACOB JAMAICA JAMIE JANET JANUARY JAPANESE JASON JEFFERSON JEFFREY JENNIFER JEREMY JESSICA JESUS JEWISH JOAN JOEL JOHNSON JONATHAN JOSE JOSHUA JOYCE JUAN JULIA JULIAN JULIE JULY JUNE JUSTIN KANSAS KAREN KARL KATE KATHY KATIE KATRINA KEITH KENNEDY KENNETH KENNY KENTUCKY KENYA KEVIN KINGSTON KIRK KODAK KONG KOREA KOREAN KURT KUWAIT LAFAYETTE LAOS LARRY LATIN LATVIA LAWRENCE LEBANON LEEDS LEON LEONARD LESLIE LIBERIA LINCOLN LINDA LINDSAY LISA LITHUANIA LIVERPOOL LLOYD LONDON LOUISE LOUISIANA LOUISVILLE LUCIA LUCY LUIS LUTHER LYNN MADAGASCAR MADISON MADRID MAINE MALAWI MALAYSIA MALTA MANITOBA MARCO MARGARET MARIE MARILYN MARIO MARION MARTHA MARY MARYLAND MATTHEW MAZDA MCDONALD MELISSA MEMPHIS MERCEDES MEXICAN MEXICO MIAMI MICHAEL MICHEL MICHELLE MICHIGAN MIDWEST MILAN MILTON MISSISSIPPI MISSOURI MITCHELL MONACO MONDAY MONGOLIA MONICA MONROE MONTANA MOORE MOSCOW MUNICH MUSLIM MUSLIMS NAPLES NASA NATHAN NATO NEBRASKA NEIL NEPAL NEVADA NEWARK NEWPORT NICARAGUA NIGERIA NIKE NIKON NORFOLK NORWAY NOVEMBER OAKLAND OCTOBER OHIO OKLAHOMA OLYMPIC OLYMPUS OMAHA OMAN ONTARIO OREGON ORLANDO OSCAR OTTAWA OWEN PAKISTAN PAMELA PARAGUAY PATRICIA PERSIAN PERU PETE PHILADELPHIA PHILIP PHILIPPINES PIERRE POLAND PONTIAC PRAGUE PUERTO QATAR QUEBEC RACHEL RAYMOND REBECCA REID RENO RICHARD RICKY ROBERT ROBERTS ROBINSON ROCHESTER ROLAND ROME RONALD ROSA ROSS RUSSELL RUSSIAN SALEM SALVADOR SAMOA SAMUEL SANDRA SANTA SARA SARAH SATURDAY SATURN SAUDI SCOTT SCOTTISH SEATTLE SENEGAL SEPTEMBER SERBIA SHAKESPEARE SHANNON SHARON SHEFFIELD SHERMAN SIMON SIMPSON SINGH SLOVAK SOLOMON SOMALIA SPANISH STAN STANLEY STEPHEN STEVE STEWART STUART SUDAN SUNDAY SUSAN SUSSEX SUZUKI SWEDEN SWEDISH SYDNEY SYRACUSE SYRIA TAIWAN TAMIL TAMPA TANZANIA TAYLOR TENNESSEE THAI THAILAND THOMAS THOMPSON TODD TOKYO TORONTO TOYOTA TRACY TRINIDAD TUCSON TUESDAY TULSA TUNISIA TURKISH UGANDA UKRAINE UNIX URUGUAY UTAH VALIUM VATICAN VENEZUELA VENICE VERDE VERMONT VERNON VIENNA VIETNAM VINCENT WAGNER WALT WALTER WATSON WAYNE WEDNESDAY WENDY WESLEY WICHITA WILLIAM WILLIAMS WILSON WINDSOR WINSTON WISCONSIN WYOMING YEMEN YUKON ZAMBIA ZEALAND ZIMBABWE".split(" "));
+  let lastCommon = [], lastOther = [], lastNames = [];
   function hive(){
     const c = clean($("beeCenter").value).slice(0,1), o = clean($("beeOuter").value).slice(0,6);
     $("beeHive").innerHTML = (c ? '<span class="c">'+c+'</span>' : '') + o.split("").map(x=>'<span>'+x+'</span>').join("");
@@ -366,10 +368,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     const ok = await loadDictionary("all");
     if (!ok) return;
     const allowed = new Set(letters), found = [];
+    lastNames = [];
     DICT_SET.forEach(w => {
       if (w.length < 4 || w.indexOf(c) === -1) return;
       for (let i=0;i<w.length;i++) if (!allowed.has(w[i])) return;
-      found.push(w);
+      if (NAMES.has(w)) lastNames.push(w); else found.push(w);
     });
     let common = [];
     try { common = await WordFindLabDictionary.filterMeaningfulWords(found, true); } catch(e) { common = []; }
@@ -379,10 +382,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     lastOther = found.filter(w=>!cs.has(w)).sort(sorter);
     const total = lastCommon.reduce((s,w)=>s+pts(w,letters),0);
     const pg = lastCommon.filter(w=>isPg(w,letters)).length;
-    $("beeSummary").innerHTML = '<b>'+lastCommon.length+' common words</b><b>'+total+' points</b><b>'+pg+' pangram'+(pg===1?'':'s')+'</b><b>'+lastOther.length+' rare words</b>';
+    $("beeSummary").innerHTML = '<b>'+lastCommon.length+' common words</b><b>'+total+' points</b><b>'+pg+' pangram'+(pg===1?'':'s')+'</b><b>'+lastOther.length+' rare words</b>'+(lastNames.length?'<b>'+lastNames.length+' name'+(lastNames.length===1?'':'s')+' left out</b>':'');
     $("beeHints").innerHTML = '<h3 style="margin:6px 0">Hint grid: words by first letter and length</h3>' + hintGrid(lastCommon);
     $("beeAnswers").innerHTML = '<h3 style="margin:6px 0">Common words (most likely answers)</h3>' + (lastCommon.length ? wordLinks(lastCommon, letters) : '<p>None found.</p>') +
-      '<h3 style="margin:6px 0">Rare dictionary words (often not accepted)</h3>' + (lastOther.length ? wordLinks(lastOther.slice(0,300), letters) + (lastOther.length>300?'<p>Showing 300 of '+lastOther.length+'.</p>':'') : '<p>None found.</p>');
+      '<h3 style="margin:6px 0">Rare dictionary words (often not accepted)</h3>' + (lastOther.length ? wordLinks(lastOther.slice(0,300), letters) + (lastOther.length>300?'<p>Showing 300 of '+lastOther.length+'.</p>':'') : '<p>None found.</p>') +
+      (lastNames.length ? '<h3 style="margin:6px 0">Names, places and brands (not accepted)</h3><p style="margin:0 0 6px;font-size:14px;color:#64748b">Spelling Bee does not accept proper nouns, so these are not counted in the hints or points.</p>' + wordLinks(lastNames.sort(sorter), letters) : '');
     $("beeResults").hidden = false;
     const hint = $("beeHint").checked;
     $("beeAnswers").hidden = hint; $("beeReveal").hidden = !hint;
